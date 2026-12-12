@@ -147,13 +147,24 @@ final class SeoMap
         return $seo;
     }
 
+    /**
+     * Remove the per-item robots settings brought over from the old site (noindex / nofollow / forced index),
+     * so imported items follow the robots default of their type. Old sites often keep test pages or whole
+     * sections noindexed; carried over they stay hidden from search engines after the move.
+     */
+    public static function withoutRobots(array $seo): array
+    {
+        unset($seo['robots_index'], $seo['nofollow']);
+        return $seo;
+    }
+
     // ------------------------------------------------------------------ global
 
     /**
      * Apply the SEO plugin's global settings. $typeMap / $taxMap: WP slug → Slate slug. Returns log lines.
      * Only fills Slate settings the plugin actually set; Slate defaults stay otherwise.
      */
-    public static function applyGlobal(array $typeMap, array $taxMap): array
+    public static function applyGlobal(array $typeMap, array $taxMap, bool $keepRobots = false): array
     {
         $log = [];
         $sepMap = ['sc-dash' => '-', 'sc-ndash' => '–', 'sc-mdash' => '–', 'sc-middot' => '·', 'sc-bull' => '•', 'sc-star' => '•', 'sc-smstar' => '•',
@@ -237,6 +248,11 @@ final class SeoMap
         if (is_string($homeDesc) && $homeDesc !== '') {
             $set('seo_home_description', self::vars($homeDesc));
         }
+        if (!$keepRobots) {
+            // Noindex rules of the old site are not carried over: Slate's defaults decide, and the SEO settings can set them later.
+            $typeTpl = array_map(static fn($t) => ['noindex' => false] + $t, $typeTpl);
+            $taxTpl = array_map(static fn($t) => ['noindex' => false] + $t, $taxTpl);
+        }
         foreach ($typeTpl as $slug => $t) {
             if (trim((string)$t['title']) === '' && empty($t['noindex'])) {
                 continue;
@@ -249,7 +265,7 @@ final class SeoMap
                 continue;
             }
             $taxes[$slug] = array_merge(\Slate\Seo::taxDefaults($slug), (array)($taxes[$slug] ?? []), array_filter(['title_template' => self::vars((string)$t['title'])]),
-                ['robots' => !empty($t['noindex']) ? 'noindex' : 'index']);
+                $keepRobots ? ['robots' => !empty($t['noindex']) ? 'noindex' : 'index'] : []);
         }
         if ($typeTpl) {
             Options::set('seo_types', $types);

@@ -3,7 +3,7 @@
   "slug": "wordpress-importer",
   "icon": "download",
   "description": "Move a WordPress site to Slate: pages and posts (block editor content as clean HTML, Elementor and other builder pages kept exactly as designed and editable by clicking), custom post types, taxonomies and ACF fields, media, menus, forms, templates, comments, authors, SEO from Yoast, Rank Math, AIOSEO and SEOPress, and redirects. Reads the live site, an export file, a database dump or an uploads archive; keeps old links, asset URLs and form endpoints working.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "Slate",
   "homepage": "https://github.com/narendersinghh/slate-modules",
   "requires": "0.13.0",
@@ -16,6 +16,7 @@
     "wordpress"
   ],
   "changelog": {
+    "2.1.0": "Noindex and nofollow of the old site's SEO plugin are no longer imported (per page, per term, per type and taxonomy): pages follow the Slate defaults. A new option keeps them. Addresses of the old site left in content, data attributes, custom fields, SEO data and schema now point at this site (http or https, with or without www, escaped inside JSON); look-alike domains such as example.com.au are left alone. Slate also remembers the old address, so links to it added later are fixed automatically (on Slate versions that keep earlier addresses).",
     "2.0.0": "Five-step wizard (Connect, Analyse, Choose, Import, Report) with a per-category analysis and report. New sources: optional Slate Export companion plugin, database dump (read, never run) and uploads archive. Exact ACF field groups (repeater, group, flexible content, relationships, galleries, choices) and CPT UI / ACF post types; builder pages as designed pages; Gutenberg to clean HTML; forms from Contact Form 7, WPForms, Gravity Forms, Fluent Forms and Elementor; Elementor Theme Builder and block templates as Slate templates; comments; authors; global SEO settings and plugin redirects; live post lists. Network access limited to the source site. Existing migrations sync exactly as before unless the new options are chosen."
   }
 }

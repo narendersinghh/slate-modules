@@ -67,7 +67,7 @@ final class Importer
 
     /** Option defaults: 1.x behaviour for anything a stored job or the command line does not set. */
     public const LEGACY = ['designed' => false, 'clean' => false, 'forms' => false, 'templates' => false, 'comments' => false, 'authors' => 'keep',
-        'design_system' => null, 'seo_global' => false, 'plugin_redirects' => false];
+        'design_system' => null, 'seo_global' => false, 'plugin_redirects' => false, 'keep_robots' => false];
 
     public static function job(): ?array
     {
@@ -354,6 +354,11 @@ final class Importer
             self::store($this->job);
             PageCache::clear();
             log_activity('wp_import_finished', $this->job['origin']);
+            if ($this->job['origin'] !== '' && method_exists(\Slate\SiteAddress::class, 'remember')) {
+                // Slate versions that keep earlier addresses: links to the old site anywhere else (menus, settings, later imports) follow on the next scheduled check.
+                \Slate\SiteAddress::remember($this->job['origin']);
+                \Slate\SiteAddress::schedule();
+            }
         }
         $cur = $this->job['steps'][$this->job['i']] ?? ['done'];
         return ['done' => $complete, 'progress' => $complete ? 100 : min(99, (int)round(($this->job['done'] / $this->job['total']) * 90 + $this->job['i'] / count($this->job['steps']) * 10)),
@@ -673,7 +678,15 @@ final class Importer
         if ($this->job['opts']['seo']) {
             $seo = array_merge($seo, array_filter(SeoMap::termFromMeta($meta)), SeoMap::yoastTerm($wpTax, (int)$oldId));
             unset($seo['og_image_url'], $seo['og_image_id']);
+            if (empty($this->job['opts']['keep_robots'])) {
+                $seo = SeoMap::withoutRobots($seo);
+            }
+            if (!empty($seo['canonical'])) {
+                $seo['canonical'] = $this->relativeIfOwn((string)$seo['canonical']);
+            }
         }
+        $seo = Urls::deep($seo, $this->job['origin']);
+        $desc = Urls::toSite($desc, $this->job['origin']);
         $id = Terms::save($tax, ['name' => $name, 'slug' => $slug, 'description' => $desc, 'seo' => $seo,
             'fields' => $defs ? ContentModel::sanitizeFields($defs, $fields, true) : []], $id);
         if ($defs && $fields) {
@@ -986,6 +999,7 @@ final class Importer
             // Links keep their old root-relative path here; finalize points the ones whose address changed at the new one.
             $d = new Designed($this->job['origin'], static fn(string $path) => null);
             $designed = $d->build($html, fn(string $plugin, string $id) => $this->formSlug($plugin, $id));
+            $designed['data'] = Urls::deep($designed['data'], $this->job['origin']);
             $notes = array_merge($notes, $designed['notes']);
         } elseif ($wantsDesigned) {
             $this->warn('content', 'Some ' . Builders::LABELS[$builder] . ' pages could not be fetched from the live site; they were rebuilt from the stored content without their design.');
@@ -1005,6 +1019,8 @@ final class Importer
         }
         if (!$opts['seo']) {
             $seo = [];
+        } elseif (!$opts['keep_robots']) {
+            $seo = SeoMap::withoutRobots($seo);
         }
         if (!empty($seo['og_image_id'])) {
             $seo['og_image'] = self::map('media', (string)$seo['og_image_id']);
@@ -1074,6 +1090,10 @@ final class Importer
             'fields' => $fields, 'seo' => $seo, 'terms' => $terms,
             'published_at' => $p['date_gmt'], 'created_at' => $p['date_gmt'] ?? now(), 'updated_at' => $p['modified_gmt'] ?? null,
         ];
+        // Addresses of the old site left in text, data attributes, JSON, custom fields and SEO → this site.
+        $data['content'] = Urls::toSite((string)$data['content'], $this->job['origin']);
+        $data['fields'] = Urls::deep($data['fields'], $this->job['origin']);
+        $data['seo'] = Urls::deep($data['seo'], $this->job['origin']);
         if (($author = $this->authorFor($p)) !== null) {
             $data['author_id'] = $author;
         }
@@ -1955,7 +1975,7 @@ final class Importer
             $this->warn('seo', 'Global SEO settings (title templates, separator, social profiles) need the companion plugin or a database dump; per-page SEO was imported.');
             return true;
         }
-        foreach (SeoMap::applyGlobal(array_filter($typeMap, static fn($s) => ContentModel::type($s) !== null), array_filter($taxMap, static fn($s) => ContentModel::taxonomy($s) !== null)) as $l) {
+        foreach (SeoMap::applyGlobal(array_filter($typeMap, static fn($s) => ContentModel::type($s) !== null), array_filter($taxMap, static fn($s) => ContentModel::taxonomy($s) !== null), !empty($this->job['opts']['keep_robots'])) as $l) {
             $this->log($l);
             $this->rep('seo', 'settings');
         }
@@ -1995,7 +2015,8 @@ final class Importer
             return '';
         }
         $port = parse_url($this->job['origin'], PHP_URL_PORT);
-        $host = preg_quote(preg_replace('/^www\./', '', (string)parse_url($this->job['origin'], PHP_URL_HOST)) . ($port ? ':' . $port : ''), '#');
+        // The host must end there: example.com is not example.com.au or example.community.
+        $host = preg_quote(preg_replace('/^www\./', '', (string)parse_url($this->job['origin'], PHP_URL_HOST)) . ($port ? ':' . $port : ''), '#') . '(?![\w-]|\.[a-z0-9]|:\d)';
         // Media URLs → new media.
         $html = preg_replace_callback('#(?:https?:)?//(?:www\.)?' . $host . '(/wp-content/uploads/[^"\'\s\)<>,]+)#i', function ($m) {
             $id = self::mediaByUrl($m[1]);
@@ -2006,6 +2027,7 @@ final class Importer
         // Remaining absolute links to the old site → relative.
         $html = preg_replace('#(href|src|action|data-src|data-bg)=(["\'])(?:https?:)?//(?:www\.)?' . $host . '/?#i', '$1=$2' . base_path() . '/', (string)$html);
         $html = preg_replace('#url\((["\']?)(?:https?:)?//(?:www\.)?' . $host . '/#i', 'url($1' . base_path() . '/', (string)$html);
-        return (string)$html;
+        // Anything else (text, JSON in data attributes, inline scripts) → the address of this site.
+        return Urls::toSite((string)$html, $this->job['origin']);
     }
 }

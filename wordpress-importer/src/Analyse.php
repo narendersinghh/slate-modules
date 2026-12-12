@@ -103,7 +103,7 @@ final class Analyse
         $cat['seo'] = ['label' => 'SEO', 'icon' => 'search', 'found' => $seoItems ?: null,
             'detail' => array_values(array_filter([$seoPlugin ? 'Plugin: ' . $seoPlugin : 'No SEO plugin found; titles and descriptions are read from each page.', $seoItems ? "$seoItems item(s) with SEO set by hand" : null,
                 $hasOptions && $seoPlugin ? 'Global settings: separator, title templates, noindex rules, organisation, social profiles' : null])),
-            'will' => 'Titles, descriptions, focus keywords, canonical, robots and social images per item; rich-result schema kept.',
+            'will' => 'Titles, descriptions, focus keywords, canonical and social images per item; rich-result schema kept. Noindex and nofollow are left to the Slate defaults unless chosen.',
             'skip' => $seoPlugin && !$hasOptions ? ['Global SEO settings (templates, separator, social profiles) need the companion plugin or a database dump.'] : [], 'option' => 'seo'];
 
         // ---- redirects

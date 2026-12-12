@@ -14,7 +14,7 @@ require $root . '/core/bootstrap.php';
 \Slate\Options::load();
 \Slate\Modules::boot();
 
-use SlateModules\WpImport\{Acf, Archive, Blocks, Data, Fetch, FormsMap, Loops, SeoMap, Shortcodes, SqlDump};
+use SlateModules\WpImport\{Acf, Archive, Blocks, Data, Fetch, FormsMap, Importer, Loops, Mirror, SeoMap, Shortcodes, SqlDump, Urls};
 
 $fails = 0;
 $n = 0;
@@ -104,6 +104,40 @@ $check('acf: definitions', array_column($defs, 'name') === ['chapters', 'details
 $check('seo: Yoast variables', SeoMap::vars('%%title%% %%sep%% %%sitename%%') === '%title% %sep% %site%');
 $check('seo: AIOSEO variables', SeoMap::vars('#post_title #separator_sa #site_title') === '%title% %sep% %site%');
 $check('seo: unknown variables dropped', SeoMap::vars('%title% %pt_single% x') === '%title% x');
+
+// ---- SEO robots from the old site: mapped, then left out unless "keep the old site's noindex" is chosen
+$rm = SeoMap::fromMeta(['rank_math_title' => 'Book %sep% %sitename%', 'rank_math_description' => 'About the book', 'rank_math_robots' => serialize(['noindex', 'nofollow'])]);
+$check('seo: Rank Math robots read', ($rm['robots_index'] ?? '') === 'noindex' && !empty($rm['nofollow']), json_encode($rm));
+$plain = SeoMap::withoutRobots($rm);
+$check('seo: robots left out of the import', !isset($plain['robots_index']) && !isset($plain['nofollow']) && ($plain['description'] ?? '') === 'About the book', json_encode($plain));
+$yo = SeoMap::fromMeta(['_yoast_wpseo_meta-robots-noindex' => '1', '_yoast_wpseo_meta-robots-nofollow' => '1', '_yoast_wpseo_metadesc' => 'Yoast desc']);
+$check('seo: Yoast robots read and left out', ($yo['robots_index'] ?? '') === 'noindex' && SeoMap::withoutRobots($yo) === array_diff_key($yo, ['robots_index' => 1, 'nofollow' => 1]), json_encode($yo));
+$idx = SeoMap::fromMeta(['rank_math_robots' => serialize(['index'])]);
+$check('seo: forced index left out too', ($idx['robots_index'] ?? '') === 'index' && !isset(SeoMap::withoutRobots($idx)['robots_index']));
+$check('seo: keep_robots is off by default', Importer::LEGACY['keep_robots'] === false);
+
+// ---- addresses of the old site → this site (content, media, schema)
+$o = 'https://old-wp.example.com';
+$to = 'https://www.new.example.org';
+$check('urls: plain, www, http and protocol-relative', Urls::toSite("<a href=\"$o/a/\">a</a> http://www.old-wp.example.com/b //old-wp.example.com/c.jpg", $o, $to)
+    === "<a href=\"$to/a/\">a</a> $to/b $to/c.jpg");
+$check('urls: JSON-escaped and double-escaped', Urls::toSite('{"u":"https:\/\/old-wp.example.com\/x","d":"https:\\\\\/\\\\\/old-wp.example.com\\\\\/y"}', $o, $to)
+    === '{"u":"https:\/\/www.new.example.org\/x","d":"https:\\\\\/\\\\\/www.new.example.org\\\\\/y"}');
+$keep = 'https://old-wp.example.com.evil.test/x https://old-wp.example.community/y https://old-wp.example.com:8443/z https://not-old-wp.example.com/w';
+$check('urls: look-alike hosts untouched', Urls::toSite($keep, $o, $to) === $keep, Urls::toSite($keep, $o, $to));
+$check('urls: inside arrays (fields, SEO)', Urls::deep(['a' => ["$o/p"], 'n' => 3, 'b' => 'x'], $o, $to) === ['a' => ["$to/p"], 'n' => 3, 'b' => 'x']);
+$ld = '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"' . $o . '/b/#webpage"},'
+    . '{"@type":"Book","@id":"' . $o . '/b/#book","url":"http://www.old-wp.example.com/b/","image":"' . $o . '/wp-content/uploads/b.jpg","sameAs":["https://old-wp.example.com.au/b"]}]}</script>';
+$schema = (string)Mirror::schemaNodes($ld, $o, $to);
+$check('schema: kept node points at this site', str_contains($schema, '"url":"' . $to . '/b/"') && str_contains($schema, $to . '/b/#book') && str_contains($schema, $to . '/wp-content/uploads/b.jpg')
+    && !str_contains($schema, 'WebPage') && str_contains($schema, 'old-wp.example.com.au/b'), $schema);
+$imp = (new ReflectionClass(Importer::class))->newInstanceWithoutConstructor();
+(new ReflectionProperty(Importer::class, 'job'))->setValue($imp, ['origin' => $o]);
+$html = $imp->rewriteHtml('<a href="' . $o . '/about/">About</a><a href="https://old-wp.example.com.evil.test/x">e</a><div data-settings="{&quot;link&quot;:&quot;https:\/\/old-wp.example.com\/c\/&quot;}"></div>'
+    . '<img src="' . $o . '/wp-content/uploads/2024/01/p.jpg"><p>Visit www.old-wp.example.com or ' . $o . '/shop</p>');
+$check('content: links relative, media mapped, the rest on this site', str_contains($html, 'href="' . base_path() . '/about/"') && str_contains($html, 'href="https://old-wp.example.com.evil.test/x"')
+    && str_contains($html, str_replace('/', '\/', rtrim(site_url(), '/')) . '\/c\/')
+    && str_contains($html, 'src="/wp-content/uploads/2024/01/p.jpg"') && str_contains($html, rtrim(site_url(), '/') . '/shop') && !str_contains($html, $o . '/'), $html);
 
 // ---- live loops in designed pages
 $notes = [];

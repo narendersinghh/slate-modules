@@ -604,7 +604,7 @@ final class Mirror
             return null;
         }
         $json = json_encode(['@graph' => $keep], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-        return str_replace([rtrim($origin, '/'), str_replace('/', '\\/', rtrim($origin, '/'))], [rtrim($newOrigin, '/'), str_replace('/', '\\/', rtrim($newOrigin, '/'))], (string)$json);
+        return Urls::toSite((string)$json, $origin, $newOrigin); // http/https, www, escaped slashes
     }
 
     /** Elementor-rendered body of a page (for WXR imports). */

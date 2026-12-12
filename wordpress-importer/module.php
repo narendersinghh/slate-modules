@@ -26,7 +26,7 @@ require_once SLATE_MODULES . '/auto-cpt-generator/src/WpClient.php';
 require_once SLATE_MODULES . '/auto-cpt-generator/src/Generator.php';
 require_once SLATE_MODULES . '/auto-cpt-generator/src/Wxr.php';
 foreach (['Fetch', 'Data', 'SqlDump', 'WxrExtras', 'Companion', 'Archive', 'Acf', 'Blocks', 'Shortcodes', 'Builders', 'Loops', 'Designed', 'FormsMap', 'SeoMap',
-    'TemplatesMap', 'Analyse', 'Importer', 'Mirror'] as $wpiClass) {
+    'TemplatesMap', 'Analyse', 'Importer', 'Mirror', 'Urls'] as $wpiClass) {
     require_once __DIR__ . '/src/' . $wpiClass . '.php';
 }
 unset($wpiClass);
@@ -45,7 +45,7 @@ function wpi_options(array $o): array
 {
     $opts = ['types' => array_values(array_map('strval', (array)($o['types'] ?? [])))];
     foreach (['model', 'media', 'seo', 'menus', 'settings', 'redirects', 'design', 'activate_theme', 'drafts', 'designed', 'clean', 'forms', 'templates', 'comments',
-                 'design_system', 'seo_global', 'plugin_redirects'] as $k) {
+                 'design_system', 'seo_global', 'plugin_redirects', 'keep_robots'] as $k) {
         if (array_key_exists($k, $o)) {
             $opts[$k] = !empty($o[$k]);
         }

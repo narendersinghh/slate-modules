@@ -358,7 +358,7 @@ $reach = ['source' => true, 'analyse' => (bool)$scan, 'choose' => (bool)$scan, '
     $fresh = !$last;
     $defaults = ['model' => true, 'media' => true, 'seo' => true, 'menus' => true, 'settings' => true, 'redirects' => true, 'design' => true, 'activate_theme' => true,
         'drafts' => true, 'designed' => $fresh, 'clean' => $fresh, 'forms' => $fresh, 'templates' => $fresh, 'comments' => $fresh, 'design_system' => false,
-        'seo_global' => $fresh, 'plugin_redirects' => $fresh, 'authors' => $fresh ? 'create' : 'keep'];
+        'seo_global' => $fresh, 'plugin_redirects' => $fresh, 'keep_robots' => false, 'authors' => $fresh ? 'create' : 'keep'];
     $opts = $last + $defaults + ['types' => []];
     $specTypes = array_column($spec['post_types'] ?? [], 'plural', 'slug');
     $picked = array_intersect((array)$opts['types'], array_map('strval', array_keys($scan['counts']['types'] ?? [])));
@@ -370,7 +370,8 @@ $reach = ['source' => true, 'analyse' => (bool)$scan, 'choose' => (bool)$scan, '
             'designed' => 'Keep builder pages exactly as designed' . $found('builders') . ', editable by clicking'],
         'Structure' => ['model' => 'Create post types, taxonomies and custom fields' . $found('model'), 'menus' => 'Menus' . $found('menus'),
             'templates' => 'Templates and post lists, saved switched off for review' . $found('templates'), 'settings' => 'Site title, tagline, timezone and homepage'],
-        'SEO and addresses' => ['seo' => 'SEO per page: titles, descriptions, focus keywords, robots, social', 'seo_global' => 'SEO settings: separator, title templates, noindex rules, social profiles',
+        'SEO and addresses' => ['seo' => 'SEO per page: titles, descriptions, focus keywords, social', 'seo_global' => 'SEO settings: separator, title templates, social profiles',
+            'keep_robots' => 'Keep the old site\'s noindex and nofollow settings (off: every page follows the Slate defaults)',
             'redirects' => '301 redirects for every address that changes', 'plugin_redirects' => 'Redirects kept by SEO and redirect plugins' . $found('redirects')],
         'Media, forms and people' => ['media' => 'Media library (optimised to WebP)' . $found('media'), 'forms' => 'Forms, rebuilt in Slate Forms' . $found('forms'),
             'comments' => 'Comments' . $found('comments')],
