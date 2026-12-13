@@ -131,12 +131,12 @@ Hooks::add('head', static function (): void {
     $w = (int)($m['width'] ?? 0);
     $h = (int)($m['height'] ?? 0);
     $ratio = $w > 0 && $h > 0 ? $w / $h : 1.0;
-    $head = (int)round(64 * $ratio);
-    $foot = (int)round(80 * $ratio);
+    $head = (int)round(84 * $ratio);
+    $foot = (int)round(110 * $ratio);
     echo '<style id="lastleader-logo">.slatekit .ll-logo{gap:0}.slatekit .ll-logo::before{content:none!important;display:none!important}'
-        . '.slatekit .ll-logo a{display:block;width:' . $head . 'px;height:64px;background:url("' . e(Media::url($m)) . '") no-repeat left center/contain;'
+        . '.slatekit .ll-logo a{display:block;width:' . $head . 'px;height:84px;background:url("' . e(Media::url($m)) . '") no-repeat left center/contain;'
         . 'font-size:0!important;line-height:0;color:transparent!important;overflow:hidden;text-decoration:none}'
-        . '.slatekit-location-footer .ll-logo a{width:' . $foot . 'px;height:80px}</style>';
+        . '.slatekit-location-footer .ll-logo a{width:' . $foot . 'px;height:110px}</style>';
 });
 
 // ---------------------------------------------------------------- components (ports of the old shortcodes)
