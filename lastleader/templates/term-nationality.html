@@ -1,0 +1,131 @@
+<div data-slatekit-type="archive" data-slatekit-post-type="slatekit_library" class="slatekit slatekit-1888 slatekit-location-archive">
+<section data-e-type="e-div-block" class="slatekit-element slatekit-element-3eac1b67 e-con e-atomic-element e-div-block-base e-default-section ll-hero ll-section">
+  <div data-e-type="e-div-block" class="slatekit-element slatekit-element-2c48f90e e-con e-atomic-element e-div-block-base e-default-div ll-col-2">
+    <p data-e-type="widget" class="ll-eyebrow e-paragraph-base e-default-p">Leaders from</p>
+    <div data-e-type="e-div-block" class="slatekit-element slatekit-element-2b3b4f9 e-con e-atomic-element e-div-block-base e-default-div e-15ed4561-cf45">
+      {{{ll:term_flag:ll-flag e-7d5f1f8e-d307}}}
+      <h1 data-e-type="widget" class="ll-h1 e-heading-base e-default-h1">{{term.name}}</h1>
+    </div>
+    <p data-e-type="widget" class="ll-lead e-36617bd2-f626 e-paragraph-base e-default-p">{{term.field:ll_hero_lead}}</p>
+    <p data-e-type="widget" class="ll-meta e-paragraph-base e-default-p">{{ll:count_label}}</p>
+    <div data-e-type="e-div-block" class="slatekit-element slatekit-element-4cdfa7bf e-con e-atomic-element e-div-block-base e-default-div ll-search">
+      <div class="slatekit-element slatekit-element-81f9c10 slatekit-search-form--skin-classic slatekit-search-form--button-type-text slatekit-widget slatekit-widget-search-form" data-settings='{"skin":"classic"}' data-widget_type="search-form.default">
+        <div class="slatekit-widget-container">
+          <search role="search">
+            <form class="slatekit-search-form" action="/" method="get">
+              <div class="slatekit-search-form__container">
+                <label class="slatekit-screen-only" for="slatekit-search-form-81f9c10">Search</label>
+                <input id="slatekit-search-form-81f9c10" placeholder="Search leaders by name" class="slatekit-search-form__input" type="search" name="s" value="">
+                <button class="slatekit-search-form__submit" type="submit" aria-label="Search"> Search </button>
+              </div>
+            </form>
+          </search>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div data-e-type="e-div-block" class="slatekit-element slatekit-element-7e76f48b e-con e-atomic-element e-div-block-base e-default-div ll-art e-1533fb0d-9edd">
+    {{{ll:image:ll_hero_image:ll-sketch}}}
+    <p data-e-type="widget" class="ll-bubble e-31fb29e9-63ad e-paragraph-base e-default-p">{{term.field:ll_bubble}}</p>
+  </div>
+</section>
+
+<section data-e-type="e-div-block" class="slatekit-element slatekit-element-4347a219 e-con e-atomic-element e-div-block-base e-default-section ll-needs-items ll-section-soft ll-section">
+  <div data-e-type="e-div-block" class="slatekit-element slatekit-element-18dcac27 e-con e-atomic-element e-div-block-base e-default-div e-121e5a13-47ca">
+    <div data-e-type="e-div-block" class="slatekit-element slatekit-element-3d37d850 e-con e-atomic-element e-div-block-base e-default-div e-21a0ebaa-f6e5">
+      <p data-e-type="widget" class="ll-eyebrow e-paragraph-base e-default-p">Explore by role</p>
+      <h2 data-e-type="widget" class="ll-h2 e-70c17d85-fa99 e-heading-base e-default-h2">Leadership roles in {{term.name}}</h2>
+      <p data-e-type="widget" class="ll-small e-paragraph-base e-default-p">Each role opens a list of leaders from this country who are known for it.</p>
+    </div>
+    <div data-e-type="e-div-block" class="slatekit-element slatekit-element-7b4eee7a e-con e-atomic-element e-div-block-base e-default-div e-19956e62-54d2">
+      <div data-e-type="e-collection-loop" class="slatekit-element slatekit-element-2c8ce13b e-con e-atomic-element e-collection-loop-base e-672b6e3f-d504 e-default-div">
+        <div data-e-type="e-collection-loop-layout" class="slatekit-element slatekit-element-b6a740e e-con e-atomic-element e-collection-loop-layout-base e-default-div" id="e-collection-loop-layout-b6a740e" role="list">
+          {{#ll_country_roles from=0 limit=20}}
+          <div data-e-type="e-collection-loop-item" class="slatekit-element slatekit-element-5271a56d e-con e-atomic-element e-default-div" role="listitem">
+            <a data-e-type="e-div-block" class="slatekit-element e-con e-atomic-element e-div-block-base e-default-a ll-fchip" href="{{item.url}}" target="_self"> <span data-e-type="widget" class="ll-fchipname e-paragraph-base e-default-span">{{item.name}}</span> </a>
+          </div>
+          {{/ll_country_roles}}
+        </div>
+      </div>
+      <div data-e-type="e-collection-loop" class="slatekit-element slatekit-element-3b6a727b e-con e-atomic-element e-collection-loop-base e-4eb3d67a-39bc e-default-div">
+        <div data-e-type="e-collection-loop-layout" class="slatekit-element slatekit-element-2e7be30a e-con e-atomic-element e-collection-loop-layout-base e-default-div" id="e-collection-loop-layout-2e7be30a" role="list"{{#unless ll:country_has_more_roles}} style="display: none;"{{/unless}}>
+          {{#ll_country_roles from=20 limit=100}}
+          <div data-e-type="e-collection-loop-item" class="slatekit-element slatekit-element-5271a56d e-con e-atomic-element e-default-div" role="listitem">
+            <a data-e-type="e-div-block" class="slatekit-element e-con e-atomic-element e-div-block-base e-default-a ll-fchip" href="{{item.url}}" target="_self"> <span data-e-type="widget" class="ll-fchipname e-paragraph-base e-default-span">{{item.name}}</span> </a>
+          </div>
+          {{/ll_country_roles}}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-e-type="e-div-block" class="slatekit-element slatekit-element-58973aeb e-con e-atomic-element e-div-block-base e-default-section ll-needs-items ll-section e-2e3e00a-b915">
+  <p data-e-type="widget" class="ll-eyebrow e-paragraph-base e-default-p">Featured</p>
+  <h2 data-e-type="widget" class="ll-h2 e-heading-base e-default-h2">Leaders <strong>worth meeting first</strong></h2>
+  <div data-e-type="e-collection-loop" class="slatekit-element slatekit-element-63ee9427 e-con e-atomic-element e-collection-loop-base ll-leader-grid e-3e74bcb6-62e6 e-default-div">
+    <div data-e-type="e-collection-loop-layout" class="slatekit-element slatekit-element-60b0b000 e-con e-atomic-element e-collection-loop-layout-base e-default-div" id="e-collection-loop-layout-60b0b000" role="list"{{#unless ll:term_has_featured}} style="display: none;"{{/unless}}>
+      {{#ll_leaders source=term_featured limit=4}}
+      <div data-e-type="e-collection-loop-item" class="slatekit-element slatekit-element-2a91b24a e-con e-atomic-element e-default-div" role="listitem">
+        <a data-e-type="e-div-block" class="slatekit-element e-con e-atomic-element e-div-block-base e-default-a ll-leader-card" href="{{url}}" target="_self">
+          {{{ll:photo:ll-leader-img}}}
+          <div data-e-type="e-div-block" class="slatekit-element e-con e-atomic-element e-div-block-base e-default-div ll-nation">{{{ll:flag}}} <span data-e-type="widget" class="e-paragraph-base e-default-span">{{ll:nat_name}}</span></div>
+          <h3 data-e-type="widget" class="ll-leader-name e-heading-base e-default-h3">{{title|texturize}}</h3>
+          <p data-e-type="widget" class="ll-leader-tagline e-paragraph-base e-default-p">{{field:tagline}}</p>
+        </a>
+      </div>
+      {{/ll_leaders}}
+    </div>
+  </div>
+</section>
+
+<section data-e-type="e-div-block" class="slatekit-element slatekit-element-be17430 e-con e-atomic-element e-div-block-base e-default-section ll-section-soft ll-section e-70c11824-6e8e">
+  <p data-e-type="widget" class="ll-eyebrow e-paragraph-base e-default-p">Directory</p>
+  <h2 data-e-type="widget" class="ll-h2 e-heading-base e-default-h2">Every leader <strong>listed here</strong></h2>
+  <div data-e-type="e-collection-loop" class="slatekit-element slatekit-element-38b7eb55 e-con e-atomic-element e-collection-loop-base e-2c526161-b081 e-default-div">
+    <div data-e-type="e-collection-loop-layout" class="slatekit-element slatekit-element-456055a5 e-con e-atomic-element e-collection-loop-layout-base e-default-div" id="e-collection-loop-layout-456055a5" role="list"{{#unless ll:term_has_leaders}} style="display: none;"{{/unless}}>
+      {{#ll_leaders source=term per=12 loop=38b7eb55}}
+      <div data-e-type="e-collection-loop-item" class="slatekit-element slatekit-element-63981eb0 e-con e-atomic-element e-default-div" role="listitem">
+        <div data-e-type="e-div-block" class="slatekit-element e-con e-atomic-element e-div-block-base e-default-div ll-mini-card">
+          <a data-e-type="widget" href="{{url}}" target="_self" class="e-image-link-base e-default-a">{{{ll:photo:|300}}}</a>
+          <h3 data-e-type="widget" class="e-heading-base e-default-h3"><a data-e-type="widget" href="{{url}}" target="_self" class="e-heading-link-base e-default-a"> {{title|texturize}} </a></h3>
+          <p data-e-type="widget" class="e-paragraph-base e-default-p">{{field:tagline}}</p>
+        </div>
+      </div>
+      {{/ll_leaders}}
+    </div>
+    <div data-e-type="e-collection-loop-empty-state" class="slatekit-element slatekit-element-8bc0a66 e-con e-atomic-element e-collection-loop-empty-state-base"{{#if ll:term_has_leaders}} style="display: none;"{{/if}}>
+      <p data-e-type="widget" class="ll-lead e-paragraph-base e-default-p">No profiles here yet. Know someone who belongs? Tell us through the contact page.</p>
+    </div>
+    {{{ll:pager:loop:456055a5:29bb2ead e-3748e0b8-1611}}}
+  </div>
+</section>
+
+<section data-e-type="e-div-block" class="slatekit-element slatekit-element-26bd772c e-con e-atomic-element e-div-block-base e-default-section ll-section e-4df7b658-6ffb">
+  <div data-e-type="e-div-block" class="slatekit-element slatekit-element-1c072c55 e-con e-atomic-element e-div-block-base e-default-div e-7916fcff-80da">
+    <h2 data-e-type="widget" class="ll-h2 e-77ee9775-e4e3 e-heading-base e-default-h2">{{term.field:ll_highlights_title}}</h2>
+    <div data-e-type="e-div-block" class="slatekit-element slatekit-element-580e9c1b e-con e-atomic-element e-div-block-base e-default-div e-7b8005e-a8c8">
+      <div class="slatekit-element slatekit-element-bbbca19 slatekit-widget slatekit-widget-shortcode"><div class="slatekit-widget-container"><div class="slatekit-shortcode">{{{ll:highlights}}}</div></div></div>
+    </div>
+  </div>
+  <img data-e-type="widget" loading="lazy" class="e-image-base e-default-img e-1e767af1-2db5" src="/content/uploads/2026/11/ll-sec-signpost.webp" width="1240" height="1000" alt="Sketch of a puzzled visitor with a map under a signpost full of arrows">
+</section>
+
+<section data-e-type="e-div-block" class="slatekit-element slatekit-element-66b7f83d e-con e-atomic-element e-div-block-base e-default-section ll-section-soft ll-section e-2188dc78-6151">
+  <img data-e-type="widget" loading="lazy" class="e-image-base e-default-img e-74305024-f3b7" src="/content/uploads/2026/11/ll-sec-soapbox.webp" width="1240" height="1000" alt="Sketch of an eager speaker on a soapbox with a megaphone and a crowd of two, one asleep">
+  <div data-e-type="e-div-block" class="slatekit-element slatekit-element-7f18fce e-con e-atomic-element e-div-block-base e-default-div e-57c37f5c-d801">
+    <h2 data-e-type="widget" class="ll-h2 e-75935671-4ff1 e-heading-base e-default-h2">{{term.field:ll_about_title}}</h2>
+    <div data-e-type="e-div-block" class="slatekit-element slatekit-element-37f2ffc6 e-con e-atomic-element e-div-block-base e-default-div ll-prose e-57a006cd-16dd">
+      <div class="slatekit-element slatekit-element-f860ba4 slatekit-widget slatekit-widget-text-editor"><div class="slatekit-widget-container">{{{term.field:ll_about|texturize}}}</div></div>
+    </div>
+  </div>
+</section>
+
+<section data-e-type="e-div-block" class="slatekit-element slatekit-element-77bb97eb e-con e-atomic-element e-div-block-base e-default-section ll-section e-20c1fea2-a9fb">
+  <div data-e-type="e-div-block" class="slatekit-element slatekit-element-5ca84bed e-con e-atomic-element e-div-block-base e-default-div e-3f472c5e-b8d5">
+    <div data-e-type="e-div-block" class="slatekit-element slatekit-element-7451e34 e-con e-atomic-element e-div-block-base e-default-div ll-faq ll-prose e-9b1f63b-eec8">
+      <div class="slatekit-element slatekit-element-7cd8c50 slatekit-widget slatekit-widget-shortcode"><div class="slatekit-widget-container"><div class="slatekit-shortcode">{{{ll:faqs:term}}}</div></div></div>
+    </div>
+  </div>
+</section>
+</div>
