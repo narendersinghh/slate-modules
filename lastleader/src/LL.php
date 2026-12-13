@@ -204,8 +204,11 @@ final class LL
         $all = self::leaders();
         switch ($source) {
             case 'similar':
+                // Same country as the current leader, sharing at least one role.
                 $roles = array_map(static fn($t) => (int)$t['id'], self::termsOf($post ?? [], 'role'));
+                $nat = self::nat($post ?? []);
                 $list = array_filter($all, static fn($p) => (int)$p['id'] !== (int)($post['id'] ?? 0) && $photo($p)
+                    && (!$nat || self::hasTerm($p, 'nationality', (int)$nat['id']))
                     && array_intersect($roles, array_map(static fn($t) => (int)$t['id'], $p['terms']['role'] ?? [])));
                 return self::byMenuDate(array_values($list));
             case 'term_featured':
@@ -216,6 +219,19 @@ final class LL
                 usort($list, static fn($a, $b) => [empty($a['fields']['ll_featured']) ? 1 : 0, (int)$a['menu_order'], strtotime((string)$b['published_at'])]
                     <=> [empty($b['fields']['ll_featured']) ? 1 : 0, (int)$b['menu_order'], strtotime((string)$a['published_at'])]);
                 return array_values($list);
+            case 'term_all':
+                // Archive grid: featured leaders of this term first, then everyone else (active before 80+/deceased, A to Z).
+                // Honours the visitor's filters (?gender=&age=&status=&role=) when the block has filters=1.
+                if (!$term) {
+                    return [];
+                }
+                $list = self::termLeaders($term);
+                if (!empty($args['filters'])) {
+                    $list = self::applyFilters($list, self::filterArgs());
+                }
+                $feat = array_values(array_filter($list, static fn($p) => !empty($p['fields']['ll_featured'])));
+                $rest = array_values(array_filter($list, static fn($p) => empty($p['fields']['ll_featured'])));
+                return array_merge(self::byMenuDate($feat), self::tiered($rest));
             case 'term':
                 return $term ? self::tiered(self::termLeaders($term)) : [];
             case 'kp':
@@ -242,6 +258,96 @@ final class LL
                 return array_values(array_filter(array_map(static fn($id) => $all[$id] ?? null, $ids)));
         }
         return [];
+    }
+
+    // ------------------------------------------------------------------ archive filters
+
+    /** Age buckets for the archive filter (living leaders only). */
+    public const AGE_BUCKETS = ['u40' => ['Under 40', 0, 39], '40-59' => ['40 to 59', 40, 59], '60-79' => ['60 to 79', 60, 79], '80p' => ['80 and over', 80, 200]];
+
+    /** The visitor's archive filters from the query string, validated. */
+    public static function filterArgs(): array
+    {
+        $out = [];
+        $g = $_GET['gender'] ?? '';
+        if (is_string($g) && preg_match('/^[a-z0-9-]{1,60}$/', $g)) {
+            $out['gender'] = $g;
+        }
+        $a = $_GET['age'] ?? '';
+        if (is_string($a) && isset(self::AGE_BUCKETS[$a])) {
+            $out['age'] = $a;
+        }
+        $s = $_GET['status'] ?? '';
+        if ($s === 'living' || $s === 'deceased') {
+            $out['status'] = $s;
+        }
+        $r = $_GET['role'] ?? '';
+        if (is_string($r) && preg_match('/^[a-z0-9-]{1,80}$/', $r)) {
+            $out['role'] = $r;
+        }
+        return $out;
+    }
+
+    public static function deceased(array $p): bool
+    {
+        return !empty($p['fields']['death_date']);
+    }
+
+    /** Age today of a living leader (birth date, or the birth-year term), else null. */
+    public static function ageOf(array $p): ?int
+    {
+        if (self::deceased($p)) {
+            return null;
+        }
+        $b = (string)($p['fields']['birth_date'] ?? '');
+        if ($b !== '' && ($ts = strtotime($b)) !== false) {
+            $born = new \DateTimeImmutable('@' . $ts);
+            return (int)$born->diff(new \DateTimeImmutable('now'))->y;
+        }
+        $y = (int)(self::termsOf($p, 'birth-year')[0]['name'] ?? 0);
+        return $y > 1000 ? (int)date('Y') - $y : null;
+    }
+
+    public static function termSlugs(array $p, string $tax): array
+    {
+        return array_map(static fn($t) => (string)$t['slug'], $p['terms'][$tax] ?? []);
+    }
+
+    /** Leaders matching every filter, except the group named in $skip (used for option counts). */
+    public static function applyFilters(array $list, array $f, string $skip = ''): array
+    {
+        return array_values(array_filter($list, static function ($p) use ($f, $skip) {
+            if (isset($f['gender']) && $skip !== 'gender' && !in_array($f['gender'], self::termSlugs($p, 'gender'), true)) {
+                return false;
+            }
+            if (isset($f['role']) && $skip !== 'role' && !in_array($f['role'], self::termSlugs($p, 'role'), true)) {
+                return false;
+            }
+            if (isset($f['status']) && $skip !== 'status' && self::deceased($p) !== ($f['status'] === 'deceased')) {
+                return false;
+            }
+            if (isset($f['age']) && $skip !== 'age') {
+                $age = self::ageOf($p);
+                [, $lo, $hi] = self::AGE_BUCKETS[$f['age']];
+                if ($age === null || $age < $lo || $age > $hi) {
+                    return false;
+                }
+            }
+            return true;
+        }));
+    }
+
+    /** URL path of the current archive (role archives keep the URL's country). */
+    public static function archiveBase(array $ctx): string
+    {
+        $term = $ctx['term'] ?? null;
+        if (!$term) {
+            return (string)parse_url(Posts::permalink($ctx['post'] ?? ['type' => 'page', 'slug' => '', 'id' => 0]), PHP_URL_PATH);
+        }
+        if ($term['taxonomy'] === 'role' && ($nat = self::urlNat())) {
+            return url($nat . '/role/' . $term['slug'] . '/');
+        }
+        return (string)parse_url(Terms::link($term), PHP_URL_PATH);
     }
 
     public static function keywordFeed(array $page): array

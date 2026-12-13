@@ -5,9 +5,10 @@
  * Tags (inside Templates):
  *   {{ll:nat_name}} {{{ll:flag}}} {{ll:nat_url}} {{ll:born}} {{ll:died}} {{ll:city}} {{ll:role_names}} {{{ll:photo:css-class}}}
  *   {{{ll:toc}}} {{{ll:biography}}} {{{ll:awards}}} {{{ll:videos}}} {{{ll:faqs}}} {{{ll:sources}}} {{{ll:highlights}}}
+ *   {{{ll:filter_box}}} (archive filters: gender, age, status, role; GET ?gender=&age=&status=&role=)
  *   {{ll:count_label}} {{ll:count_num}} {{{ll:roles_html}}} {{{ll:pager}}} {{{ll:term_flag}}}
  * Blocks:
- *   {{#ll_leaders source=similar|term_featured|term|kp|wall|featured|recent|country_faces limit=4 per=12}} … {{else}} … {{/ll_leaders}}
+ *   {{#ll_leaders source=similar|term_featured|term_all|term|kp|wall|featured|recent|country_faces limit=4 per=12}} … {{else}} … {{/ll_leaders}}
  *   {{#ll_attached type=books limit=12}} … {{/ll_attached}}    {{#ll_posts limit=4}} … {{/ll_posts}} (related reading)
  *   {{#ll_countries}} … {{/ll_countries}}   {{#ll_country_roles from=0 limit=20}} … {{/ll_country_roles}}   {{#ll_roles}} … {{/ll_roles}}
  *   {{#if ll:has_videos}} etc. for has_videos, has_awards, has_attached, has_faqs, has_sources, has_bio, died
@@ -18,6 +19,7 @@ use Slate\App;
 use Slate\Frontend;
 use Slate\Hooks;
 use Slate\Media;
+use Slate\Options;
 use Slate\Posts;
 use Slate\Sanitizer;
 use Slate\Terms;
@@ -196,6 +198,81 @@ function ll_attached(array $post, ?string $type = null): array
     return $out;
 }
 
+/**
+ * Filter box of a country or role archive: gender, age (living), living or deceased, and role (country archives).
+ * A plain GET form: every option shows how many leaders it would leave, given the other filters.
+ */
+function ll_filter_box(array $term, array $ctx): string
+{
+    $all = LL::termLeaders($term);
+    if (!$all) {
+        return '';
+    }
+    $f = LL::filterArgs();
+    $base = LL::archiveBase($ctx);
+    $radios = static function (string $name, string $legend, array $opts) use ($f): string {
+        $h = '<fieldset class="ll-filter-group"><legend class="ll-filter-legend">' . e($legend) . '</legend>';
+        $cur = $f[$name] ?? '';
+        $h .= '<label class="ll-filter-opt"><input type="radio" name="' . e($name) . '" value=""' . ($cur === '' ? ' checked' : '') . '> <span>Any</span></label>';
+        foreach ($opts as $val => [$label, $n]) {
+            if (!$n && $cur !== (string)$val) {
+                continue;
+            }
+            $h .= '<label class="ll-filter-opt"><input type="radio" name="' . e($name) . '" value="' . e((string)$val) . '"' . ($cur === (string)$val ? ' checked' : '')
+                . '> <span>' . e($label) . '</span> <span class="ll-filter-count">' . (int)$n . '</span></label>';
+        }
+        return $h . '</fieldset>';
+    };
+    $out = '';
+    // Gender
+    $pool = LL::applyFilters($all, $f, 'gender');
+    $opts = [];
+    foreach (Terms::all('gender') as $g) {
+        $opts[$g['slug']] = [$g['name'], count(array_filter($pool, static fn($p) => in_array($g['slug'], LL::termSlugs($p, 'gender'), true)))];
+    }
+    $out .= $radios('gender', 'Gender', $opts);
+    // Age (living leaders)
+    $pool = LL::applyFilters($all, $f, 'age');
+    $opts = [];
+    foreach (LL::AGE_BUCKETS as $key => [$label, $lo, $hi]) {
+        $opts[$key] = [$label, count(array_filter($pool, static function ($p) use ($lo, $hi) {
+            $a = LL::ageOf($p);
+            return $a !== null && $a >= $lo && $a <= $hi;
+        }))];
+    }
+    $out .= $radios('age', 'Age (living leaders)', $opts);
+    // Living or deceased
+    $pool = LL::applyFilters($all, $f, 'status');
+    $dead = count(array_filter($pool, [LL::class, 'deceased']));
+    $out .= $radios('status', 'Status', ['living' => ['Living', count($pool) - $dead], 'deceased' => ['Deceased', $dead]]);
+    // Role (country archives only)
+    if ($term['taxonomy'] === 'nationality') {
+        $pool = LL::applyFilters($all, $f, 'role');
+        $n = [];
+        $names = [];
+        foreach ($pool as $p) {
+            foreach ($p['terms']['role'] ?? [] as $r) {
+                $n[$r['slug']] = ($n[$r['slug']] ?? 0) + 1;
+                $names[$r['slug']] = $r['name'];
+            }
+        }
+        uasort($names, static fn($a, $b) => strcasecmp((string)$a, (string)$b));
+        $cur = $f['role'] ?? '';
+        $sel = '<option value="">All roles</option>';
+        foreach ($names as $slug => $name) {
+            $sel .= '<option value="' . e((string)$slug) . '"' . ($cur === (string)$slug ? ' selected' : '') . '>' . e(html_entity_decode((string)$name, ENT_QUOTES, 'UTF-8')) . ' (' . (int)$n[$slug] . ')</option>';
+        }
+        $out .= '<fieldset class="ll-filter-group"><legend class="ll-filter-legend">Role</legend><select class="ll-filter-select" name="role" aria-label="Role">' . $sel . '</select></fieldset>';
+    }
+    $shown = count(LL::applyFilters($all, $f));
+    $head = '<div class="ll-filter-head"><p class="ll-filter-title">Filter leaders</p>'
+        . ($f ? '<a class="ll-filter-clear" href="' . e($base) . '">Clear all</a>' : '') . '</div>';
+    return '<details class="ll-filter-box" open><summary class="ll-filter-summary">Filters' . ($f ? ' (' . count($f) . ')' : '') . '</summary>'
+        . '<form class="ll-filter" method="get" action="' . e($base) . '" onchange="this.submit()">' . $head . $out
+        . '<p class="ll-filter-result">' . $shown . ' of ' . count($all) . ' leaders</p>'
+        . '<button type="submit" class="ll-btn ll-filter-apply">Show leaders</button></form></details>';
+}
+
 function ll_img(?int $mediaId, string $class = '', array $extra = []): string
 {
     $m = $mediaId ? Media::find($mediaId) : null;
@@ -241,6 +318,8 @@ Hooks::add('template_tag', static function ($v, string $name, string $arg, array
             return $term ? e(Terms::link($term)) : '';
         case 'term_flag':
             return $term ? ll_img((int)($term['fields']['ll_flag'] ?? 0), $param ?: 'll-flag') : '';
+        case 'filter_box':
+            return $term ? ll_filter_box($term, $ctx) : '';
         case 'photo':
             // {{{ll:photo:css-class}}}; |hero = above the fold (no lazy loading, empty alt as on the old site)
             $hero = $filter === 'hero';
@@ -394,12 +473,37 @@ Hooks::add('template_tag', static function ($v, string $name, string $arg, array
                     return '<nav data-e-type="e-pagination" class="' . e($cls) . '" aria-label="Pagination" style="display: none;"> <a data-e-type="e-pagination-prev" class="ll-page-btn e-pagination-prev-base e-default-a" aria-label="Previous page" aria-disabled="true" tabindex="-1" data-e-pagination="prev"> <span data-e-type="widget" class="e-paragraph-base e-default-span">' . $prevL . '</span> </a> <a data-e-type="e-pagination-next" class="ll-page-btn e-pagination-next-base e-default-a" aria-label="Next page" aria-disabled="true" tabindex="-1" data-e-pagination="next"> <span data-e-type="widget" class="e-paragraph-base e-default-span">' . $nextL . '</span> </a> </nav>';
                 }
                 $cur = $p['page'];
-                $q = static fn(int $n) => e($p['base'] . ($n > 1 ? '?' . $p['param'] . '=' . $n : ''));
+                // Page links keep the visitor's archive filters.
+                $q = static function (int $n) use ($p): string {
+                    $qs = LL::filterArgs();
+                    if ($n > 1) {
+                        $qs[$p['param']] = $n;
+                    }
+                    return e($p['base'] . ($qs ? '?' . http_build_query($qs) : ''));
+                };
                 $ctl = ' aria-controls="e-collection-loop-layout-' . e($layout) . '"';
                 $h = '<nav data-e-type="e-pagination" class="' . e($cls) . '" aria-label="Pagination"> <span class="slatekit-screen-only" role="status" aria-live="polite" data-e-pagination-status>Page ' . $cur . ' of ' . $p['pages'] . '</span> ';
                 $h .= $cur > 1 ? '<a data-e-type="e-pagination-prev" class="ll-page-btn e-pagination-prev-base e-default-a" aria-label="Previous page"' . $ctl . ' href="' . $q($cur - 1) . '" data-e-pagination-link data-e-pagination="prev">'
                     : '<a data-e-type="e-pagination-prev" class="ll-page-btn e-pagination-prev-base e-default-a e--disabled" aria-label="Previous page"' . $ctl . ' aria-disabled="true" tabindex="-1" data-e-pagination="prev">';
                 $h .= ' <span data-e-type="widget" class="e-paragraph-base e-default-span">' . $prevL . '</span> </a> ';
+                // Page numbers: first, last and two either side of the current page, gaps shown as an ellipsis.
+                $shown = [];
+                for ($i = 1; $i <= $p['pages']; $i++) {
+                    if ($i === 1 || $i === $p['pages'] || abs($i - $cur) <= 2) {
+                        $shown[] = $i;
+                    }
+                }
+                $h .= '<span class="ll-page-nums">';
+                $prevN = 0;
+                foreach ($shown as $i) {
+                    if ($prevN && $i - $prevN > 1) {
+                        $h .= '<span class="ll-page-gap" aria-hidden="true">…</span>';
+                    }
+                    $h .= $i === $cur ? '<span class="ll-page-num is-current" aria-current="page"><span class="slatekit-screen-only">Page </span>' . $i . '</span>'
+                        : '<a class="ll-page-num" href="' . $q($i) . '"' . $ctl . ' data-e-pagination-link><span class="slatekit-screen-only">Page </span>' . $i . '</a>';
+                    $prevN = $i;
+                }
+                $h .= '</span> ';
                 $h .= $cur < $p['pages'] ? '<a data-e-type="e-pagination-next" class="ll-page-btn e-pagination-next-base e-default-a" aria-label="Next page"' . $ctl . ' href="' . $q($cur + 1) . '" data-e-pagination-link data-e-pagination="next">'
                     : '<a data-e-type="e-pagination-next" class="ll-page-btn e-pagination-next-base e-default-a e--disabled" aria-label="Next page"' . $ctl . ' aria-disabled="true" tabindex="-1" data-e-pagination="next">';
                 return $h . ' <span data-e-type="widget" class="e-paragraph-base e-default-span">' . $nextL . '</span> </a> </nav>';
@@ -464,6 +568,8 @@ Hooks::add('template_lookup', static function ($v, string $expr, array $ctx) {
         'has_flag' => !empty(LL::natTerm($post)['fields']['ll_flag']),
         'died' => !empty($f['death_date']),
         'term_has_leaders' => $term && LL::termLeaders($term),
+        'filters_on' => $term && in_array($term['taxonomy'], ['nationality', 'role'], true),
+        'filters_active' => (bool)LL::filterArgs(),
         'term_has_featured' => $term && LL::collection('term_featured', $ctx, []),
         'term_faqs' => !empty($term['fields']['faqs']),
         'archive_has_posts' => (bool)ll_archive_posts($ctx),
@@ -488,9 +594,12 @@ Hooks::add('template_block_args', static function ($schema, string $name, array 
                 'recent' => 'Newest leaders with a photo', 'latest' => 'Newest leaders', 'featured' => 'Featured leaders', 'wall' => 'Wall of fame',
                 'similar' => 'Similar to the current leader (same roles)', 'term' => 'Leaders of the current country or role',
                 'term_featured' => 'Featured leaders of the current country or role', 'country_faces' => 'Faces of the current country',
+                'term_all' => 'Leaders of the current country or role, featured first',
                 'kp' => 'Leaders for the current keyword page']],
             'limit' => ['label' => 'How many', 'type' => 'number', 'min' => 1, 'max' => 100],
-            'per' => ['label' => 'Per page (adds page links)', 'type' => 'number', 'min' => 1, 'max' => 100],
+            'per' => ['label' => 'Per page (adds page links; overrides Settings › Items per page)', 'type' => 'number', 'min' => 1, 'max' => 100],
+            'paged' => ['label' => 'Page links (Per page empty = Settings › Items per page)', 'type' => 'toggle'],
+            'filters' => ['label' => 'Apply the visitor\'s filters (archive filter box)', 'type' => 'toggle'],
         ]];
     }
     if ($name === 'll_posts') {
@@ -539,6 +648,10 @@ Hooks::add('template_block', static function ($html, string $name, array $args, 
     switch ($name) {
         case 'll_leaders':
             $list = LL::collection((string)($args['source'] ?? 'recent'), $ctx, $args);
+            if (empty($args['per']) && !empty($args['paged'])) {
+                // No loop override: Slate's own Settings › Homepage & reading › Items per page.
+                $args['per'] = max(1, (int)Options::get('posts_per_page', 12));
+            }
             if (!empty($args['per'])) {
                 $term = $ctx['term'] ?? null;
                 $base = $term ? (string)parse_url(Terms::link($term), PHP_URL_PATH)
