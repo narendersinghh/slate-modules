@@ -120,6 +120,25 @@ Hooks::add('init', static function (): void {
     }
 }, 20);
 
+// Brand logo: the imported header and footer print the site name as text (.ll-logo). When Settings › Logo is set,
+// show that image instead, on every page; the link and its text stay for screen readers and search engines.
+Hooks::add('head', static function (): void {
+    $id = (int)Options::get('site_logo', 0);
+    $m = $id ? Media::find($id) : null;
+    if (!$m) {
+        return;
+    }
+    $w = (int)($m['width'] ?? 0);
+    $h = (int)($m['height'] ?? 0);
+    $ratio = $w > 0 && $h > 0 ? $w / $h : 1.0;
+    $head = (int)round(64 * $ratio);
+    $foot = (int)round(80 * $ratio);
+    echo '<style id="lastleader-logo">.slatekit .ll-logo{gap:0}.slatekit .ll-logo::before{content:none!important;display:none!important}'
+        . '.slatekit .ll-logo a{display:block;width:' . $head . 'px;height:64px;background:url("' . e(Media::url($m)) . '") no-repeat left center/contain;'
+        . 'font-size:0!important;line-height:0;color:transparent!important;overflow:hidden;text-decoration:none}'
+        . '.slatekit-location-footer .ll-logo a{width:' . $foot . 'px;height:80px}</style>';
+});
+
 // ---------------------------------------------------------------- components (ports of the old shortcodes)
 
 function ll_faq_html(array $rows): string
