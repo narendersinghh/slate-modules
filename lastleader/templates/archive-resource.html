@@ -1,0 +1,12 @@
+  <div class="page-header">
+    <h1 class="entry-title">Archives: <span>{{archive.title}}</span></h1>
+  </div>
+  <div class="page-content">
+    {{#ll_posts source=type type=%TYPE% per=12}}
+    <article class="post">
+      <h2 class="entry-title"><a href="{{url}}">{{title|texturize}}</a></h2>
+      <p>{{ll:excerpt:55}}</p>
+    </article>
+    {{/ll_posts}}
+  </div>
+  {{{ll:pager:classic}}}

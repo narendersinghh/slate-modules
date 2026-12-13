@@ -1,0 +1,12 @@
+{
+  "name": "Last Leader",
+  "slug": "lastleader",
+  "description": "Site features for lastleader.com: country-scoped role pages (/in/role/author/), leader ordering (featured, selected, 80+ and deceased last), keyword-page feeds, country and role stats, and template tags for leader profiles ({{ll:toc}}, {{ll:faqs}}, {{#ll_leaders}} …) used by the site's Templates.",
+  "version": "1.1.0",
+  "author": "Slate",
+  "requires": "0.4.0",
+  "tags": [
+    "site"
+  ],
+  "source": "https://github.com/narendersinghh/slate-modules/tree/main/lastleader"
+}

@@ -1,0 +1,61 @@
+
+<div data-slatekit-type="archive" class="slatekit slatekit-1345 slatekit-location-archive" data-slatekit-post-type="slatekit_library"> 
+<section class="slatekit-element slatekit-element-5cdf1bc1 e-con e-atomic-element e-div-block-base e-default-section ll-hero ll-section" data-e-type="e-div-block"> 
+<div class="slatekit-element slatekit-element-58beb88a e-con e-atomic-element e-div-block-base e-default-div ll-col-2" data-e-type="e-div-block"> 
+<p class="ll-eyebrow e-paragraph-base e-default-p" data-e-type="widget">The blog</p> 
+<p class="ll-eyebrow e-2bdf9f0c-4338 e-paragraph-base e-default-p" data-e-type="widget">{{term.name}}</p> 
+<h1 class="ll-h1 e-heading-base e-default-h1" data-e-type="widget">Notes on <strong>leadership</strong></h1> 
+<p class="ll-lead e-paragraph-base e-default-p" data-e-type="widget">Lessons from people who lead, ideas for personal growth, and the occasional rabbit hole worth falling into.</p> 
+<a href="/leaders/" target="_self" class="ll-btn e-button-base e-default-a" data-e-type="widget"> Explore leaders </a> </div>
+<div class="slatekit-element slatekit-element-27acc5c9 e-con e-atomic-element e-div-block-base e-default-div ll-art" data-e-type="e-div-block"> 
+<img class="e-image-base e-default-img ll-sketch" data-e-type="widget" src="/content/uploads/2026/11/ll-blog-reading.webp" width="990" height="750" alt="Sketch of a stick figure reading a newspaper in an armchair next to a stack of journals topped with coffee"> 
+<p class="ll-bubble e-paragraph-base e-default-p" data-e-type="widget">Second read. Still good.</p> </div>
+ </section>
+<section class="slatekit-element slatekit-element-664b4781 e-con e-atomic-element e-div-block-base e-default-section ll-section-soft ll-section" data-e-type="e-div-block"> 
+<div class="slatekit-element slatekit-element-5983b8c9 e-con e-atomic-element e-div-block-base e-default-div e-7069d20-5555" data-e-type="e-div-block"> 
+<div class="slatekit-element slatekit-element-3f7afa8d e-con e-atomic-element e-collection-loop-base ll-post-grid e-360ebd1e-edb7 e-default-div" data-e-type="e-collection-loop" data-e-settings='{"pagination":true,"pagination_load_type":"page_reload"}'> 
+<div class="slatekit-element slatekit-element-25ced03e e-con e-atomic-element e-collection-loop-layout-base e-default-div" id="e-collection-loop-layout-25ced03e" role="list" data-e-type="e-collection-loop-layout"{{#unless ll:archive_has_posts}} style="display: none;"{{/unless}}>
+{{#ll_posts source=archive per=12 loop=3f7afa8d}}
+<div class="slatekit-element slatekit-element-476ccd5e e-con e-atomic-element e-default-div" role="listitem" data-e-type="e-collection-loop-item"> 
+<a class="slatekit-element slatekit-element-0w3u6sj e-con e-atomic-element e-div-block-base e-default-a ll-post-card" data-e-type="e-div-block" href="{{url}}" target="_self"> 
+{{{ll:photo:ll-post-img}}} 
+<p class="ll-meta e-paragraph-base e-default-p" data-e-type="widget">{{modified:F j, Y}}</p> 
+<h3 class="ll-h3 e-heading-base e-default-h3" data-e-type="widget">{{title|texturize}}</h3> </a> </div>
+{{/ll_posts}}
+</div>
+<div class="slatekit-element slatekit-element-c1b63e9 e-con e-atomic-element e-collection-loop-empty-state-base" style="display: none;" data-e-type="e-collection-loop-empty-state"{{#if ll:archive_has_posts}} style="display: none;"{{/if}}> 
+<p class="ll-lead e-paragraph-base e-default-p" data-e-type="widget">Nothing here yet. Try another topic.</p> </div>
+{{{ll:pager:loop:25ced03e:3bd3647b e-25daf17e-7827:Newer posts:Older posts}}}
+ </div>
+ </div>
+<div class="slatekit-element slatekit-element-dc551b5 e-con e-atomic-element e-div-block-base e-default-div ll-sidebar" data-e-type="e-div-block"> 
+<div class="slatekit-element slatekit-element-0ir9ef1 e-con e-atomic-element e-div-block-base e-default-div e-1b706e27-efaa" data-e-type="e-div-block"> 
+<div class="slatekit-element slatekit-element-19i7jj9 e-con e-atomic-element e-div-block-base e-default-div ll-side-card" data-e-type="e-div-block"> 
+<p class="ll-flabel e-paragraph-base e-default-p" data-e-type="widget">Topics</p> 
+<div class="slatekit-element slatekit-element-1e9o2q7 e-con e-atomic-element e-collection-loop-base ll-fchips e-default-div" data-e-type="e-collection-loop" data-e-settings='{"pagination":false,"pagination_load_type":"page_reload"}'> 
+<div class="slatekit-element slatekit-element-0ee0brm e-con e-atomic-element e-collection-loop-layout-base e-default-div" id="e-collection-loop-layout-0ee0brm" role="list" data-e-type="e-collection-loop-layout">
+{{#ll_terms taxonomy=category orderby=name nonempty=1}}
+<div class="slatekit-element slatekit-element-082bnu4 e-con e-atomic-element e-default-div" role="listitem" data-e-type="e-collection-loop-item"> 
+<a class="slatekit-element slatekit-element-0pn5bgh e-con e-atomic-element e-div-block-base e-default-a ll-fchip" data-e-type="e-div-block" href="{{item.url}}" target="_self"> 
+<span class="ll-fchipname e-paragraph-base e-default-span" data-e-type="widget">{{item.name}}</span> </a> </div>
+{{/ll_terms}}
+</div>
+ </div>
+ </div>
+<div class="slatekit-element slatekit-element-0bdn3ee e-con e-atomic-element e-div-block-base e-default-div ll-side-card" data-e-type="e-div-block"> 
+<p class="ll-flabel e-paragraph-base e-default-p" data-e-type="widget">Recently added leaders</p> 
+<div class="slatekit-element slatekit-element-0jbvvrm e-con e-atomic-element e-collection-loop-base e-156740a9-1dfb e-default-div" data-e-type="e-collection-loop" data-e-settings='{"pagination":false,"pagination_load_type":"page_reload"}'> 
+<div class="slatekit-element slatekit-element-1e6ftm8 e-con e-atomic-element e-collection-loop-layout-base e-default-div" id="e-collection-loop-layout-1e6ftm8" role="list" data-e-type="e-collection-loop-layout">
+{{#ll_leaders source=latest limit=4}}
+<div class="slatekit-element slatekit-element-1skv49l e-con e-atomic-element e-default-div" role="listitem" data-e-type="e-collection-loop-item"> 
+<a class="slatekit-element slatekit-element-0jof5eh e-con e-atomic-element e-div-block-base e-default-a e-6421aa2b-3a80" data-e-type="e-div-block" href="{{url}}" target="_self"> 
+{{{ll:photo:e-d3fed3b-3cb9|empty}}} 
+<span class="e-7ae84d54-28c8 e-paragraph-base e-default-span" data-e-type="widget">{{title|texturize}}</span> </a> </div>
+{{/ll_leaders}}
+</div>
+ </div>
+<a href="/leaders/" target="_self" class="ll-btn-ghost ll-btn e-button-base e-default-a" data-e-type="widget"> Browse all leaders </a> </div>
+ </div>
+ </div>
+ </section>
+ </div>
