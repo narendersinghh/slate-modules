@@ -1,0 +1,15 @@
+{
+    "name": "Cookie Consent",
+    "slug": "cookie-consent",
+    "description": "A compact cookie banner and a small cookie button in the bottom-left corner. It follows the visitor's country: consent first in the EU/EEA, UK, Switzerland and other opt-in countries; an opt-out notice in the US (Global Privacy Control honoured); a simple notice elsewhere. Sets Google consent mode v2 before Tag Manager or GA4, and holds the Meta pixel, Clarity and AdSense until the visitor agrees. Colours follow the design system.",
+    "version": "1.3.0",
+    "author": "Slate",
+    "requires": "0.25.0",
+    "icon": "shield",
+    "tags": [
+        "privacy",
+        "cookies",
+        "gdpr",
+        "consent"
+    ]
+}
